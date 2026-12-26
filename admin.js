@@ -48,7 +48,7 @@ function gate(m=''){
 }
 if(CONF.demo){for(const s of CONF.sites)D[s.id]=CONF.demo[s.id]||[];db=async()=>null;read=async()=>{};token=async()=>'';signIn=async()=>{};signOut=async()=>{D={};for(const s of CONF.sites)D[s.id]=CONF.demo[s.id]||[]};draw()}
 else try{
-  const A=await import('./firebase-auth.js?v=1'),{initializeApp}=A;
+  const A=await import('./firebase-auth.js?v=2'),{initializeApp}=A;
   const auth=A.getAuth(initializeApp({apiKey:CONF.apiKey,authDomain:CONF.authDomain,projectId:CONF.projectId},'accounts')),P=new A.GoogleAuthProvider();P.setCustomParameters({prompt:'select_account'});
   if(CONF.emu)A.connectAuthEmulator(auth,CONF.emu,{disableWarnings:true});
   await A.setPersistence(auth,A.browserLocalPersistence);
