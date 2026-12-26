@@ -30,6 +30,6 @@ a{color:inherit;text-underline-offset:.25em;overflow-wrap:anywhere}button{font:i
 /* the centipede walks behind everything; the two clips stand after the lists, and move into the free corners when the window has room beside the lists */
 .bug{position:fixed;inset:0;z-index:0;pointer-events:none}main,.clips{position:relative;z-index:1}
 .clips{display:flex;justify-content:space-between;align-items:flex-end;gap:2.4rem;padding:0 1.6rem 1.6rem;pointer-events:none;user-select:none}
-.corner{position:relative;background:#000}.corner video{display:block;width:100%;height:auto}.corner canvas{position:absolute;left:-18px;top:-18px;width:calc(100% + 36px);height:calc(100% + 36px)}
+.corner{position:relative;background:#000}.corner video{display:block;width:100%;height:auto}.corner canvas{position:absolute;image-rendering:pixelated}
 .hands{width:min(300px,52%)}.tv{width:min(230px,40%)}.tv video{opacity:.72}
 @media(min-width:1560px){.clips{position:static;padding:0}.corner{position:fixed;z-index:1}.hands{right:1.3rem;bottom:1.3rem;width:min(300px,calc(50vw - 37.500rem))}.tv{left:1.3rem;top:1.3rem;width:min(230px,calc(50vw - 37.500rem))}}
