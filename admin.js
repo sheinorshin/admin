@@ -231,7 +231,7 @@ const ACT={
   del(v){asking='d:'+v;paint();keep()},clean(v){asking='c:'+v;paint();keep()},keep(){asking='';paint()},
   delyes(u){const id=cur,r=R[id];write(async()=>{
     const m={['users/'+u]:null,['data/'+u]:null,['rep/'+u]:null,['err/'+u]:null,['ok/'+u]:'x'},st=Object.keys(r?.st||{}).filter(k=>k.startsWith('r_')&&k.endsWith('_'+u));st.forEach(k=>m['st/'+k]=null);
-    await db('PATCH',id,m);D[id]=D[id].filter(x=>x.uid!==u);if(r&&!r.off){for(const t of ['rep','err'])if(r[t])delete r[t][u];st.forEach(k=>delete r.st[k]);delete r.g}asking=''})},
+    await db('PATCH',id,m);await db('PATCH',id,{['on/'+u]:null,['late/'+u]:null}).catch(()=>{});D[id]=D[id].filter(x=>x.uid!==u);if(r&&!r.off){for(const t of ['rep','err'])if(r[t])delete r[t][u];st.forEach(k=>delete r.st[k]);delete r.g}asking=''})},
   /* read again first: a place may have been taken by a new entry since. Marks of single reports go with their report */
   cleanyes(t){const id=cur;write(async()=>{
     await readRep(id,gen,1);const L=Object.values(groups(id)).flat(),g=groups(id)[t].filter(x=>!isOpen(x)),a=g.flatMap(x=>x.a),m=Object.fromEntries([...a.map(x=>[x.path,null]),...Object.keys(R[id].st).filter(k=>k.startsWith('b_')&&!L.some(x=>x.k===k&&isOpen(x))).map(k=>['st/'+k,null])]);
@@ -260,7 +260,7 @@ function demo(){
 }
 if(CONF.demo)demo();
 else try{
-  const A=await import('./firebase-auth.js?v=8'),{initializeApp}=A;
+  const A=await import('./firebase-auth.js?v=9'),{initializeApp}=A;
   const auth=A.getAuth(initializeApp({apiKey:CONF.apiKey,authDomain:CONF.authDomain,projectId:CONF.projectId},'accounts')),P=new A.GoogleAuthProvider();P.setCustomParameters({prompt:'select_account'});
   if(CONF.emu)A.connectAuthEmulator(auth,CONF.emu,{disableWarnings:true});
   await A.setPersistence(auth,A.browserLocalPersistence);
