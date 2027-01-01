@@ -77,7 +77,7 @@ async function files(id){
       const [b,k]=await Promise.all([file(id,'data.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),db('GET',id+'/key')]),a=new Uint8Array(b);
       const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
       const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},key,a.subarray(12)),d=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json();
-      f.q=new Map([...d.questions,...(d.example||[])].map(q=>[q.i,q]));
+      const tn=Object.fromEntries(d.sections.flatMap(s=>s.p.map(p=>[p.n,p.t])));f.q=new Map([...d.questions,...(d.example||[])].map(q=>[q.i,{...q,tn:tn[q.p]||''}]));
     }catch{f.q='bad';setTimeout(()=>{if(f.q==='bad')f.q=null},60000)}if(token)steady(paint)}
 }
 async function version(id){try{const r=await file(id,'v.txt');if(r.ok)F[id].v=parseInt(await r.text(),10)||0}catch{}}
@@ -156,7 +156,7 @@ const ST={n:'New',c:'Confirmed',f:'Fixed',r:'Rejected',b:'Came back'};
 const ZR={a:'Wrong answer',t:'Text mistake',w:'Site doesn’t work',l:'Can’t sign in',o:'Other'};
 const ZE={js:'Code error',promise:'Code error in the background',load:'A file didn’t load',blank:'The page stayed blank',save:'Answers not saved',db:'The database refused',storage:'Phone memory full or blocked',lost:'Questions of a test are gone',auth:'Sign-in didn’t work',data:'Broken questions',open:'The site didn’t open'};
 const MODE={practice:'Practice',exam:'Exam',review:'Exam results'},zr=z=>Object.hasOwn(ZR,z)?ZR[z]:'Other',ze=z=>Object.hasOwn(ZE,z)?ZE[z]:'Other error',mode=m=>Object.hasOwn(MODE,m)?MODE[m]:esc(m);
-const PG={'':'Home',topics:'Practice topics',practice:'Practice',mock:'Exam start','mock/run':'Exam','mock/result':'Exam results',essay:'Essays',open:'Open questions',terms:'Terms',me:'Account',report:'Report page'};
+const PG={'':'Home',topics:'Practice topics',practice:'Practice',mock:'Exam start','mock/run':'Exam','mock/result':'Exam results',essay:'Essays',open:'Open questions',terms:'Terms',people:'Figures',me:'Account',report:'Report page'};
 const pgName=p=>{const h=String(p||'').replace(/^#\/?/,''),k=Object.hasOwn(PG,h)?h:h.split('/')[0];return Object.hasOwn(PG,k)?PG[k]:esc(p)};
 const uniq=(a,f)=>[...new Set(a.map(f).filter(Boolean))],txt=(t,c)=>`<p class="${c}" dir="auto">${esc(t)}</p>`;
 function who(x){if(!x.u)return 'Not signed in';const p=(D[cur]||[]).find(p=>p.uid===x.u);return p?`<bdi>${esc(p.f)}</bdi>, ${esc(cls(p.c))}, ${esc(p.n)}`:'Account without a name'}
@@ -166,7 +166,7 @@ function question(g){
   const Q=F[cur]?.q;if(!(Q instanceof Map))return `<p class="mt">${!site(cur).url?'The site is not live yet, so the question can’t be shown.':Q==='bad'?'The question can’t be opened right now.':'Opening the question…'} Number ${esc(g.q)}</p>`;
   const q=Q.get(g.q);if(!q)return `<p class="mt">This question is no longer on the site. Number ${esc(g.q)}</p>`;
   const n=q.o.map((_,i)=>g.a.filter(x=>x.o===String(i)).length);
-  return `<ul class="op">${q.o.map((o,i)=>`<li class="${i?'':'y'}"><span>${esc(o)}</span>${i?'':'<i>right</i>'}${n[i]?`<i class="ch">chosen${n[i]>1?' '+n[i]:''}</i>`:''}</li>`).join('')}</ul><p class="mt">Book page ${esc(q.g)}. ${esc(q.e)}</p><p class="mt">Number ${esc(g.q)}</p>`;
+  return `<ul class="op">${q.o.map((o,i)=>`<li class="${i?'':'y'}"><span>${esc(o)}</span>${i?'':'<i>right</i>'}${n[i]?`<i class="ch">chosen${n[i]>1?' '+n[i]:''}</i>`:''}</li>`).join('')}</ul><p class="mt">Topic: ${esc(q.tn)}. ${esc(q.e)}</p><p class="mt">Number ${esc(g.q)}</p>`;
 }
 function report(g){
   const o=open.has(g.k),Q=F[cur]?.q,q=g.q&&Q instanceof Map?Q.get(g.q):null,x=g.a[0],k=Object.entries(g.a.reduce((m,x)=>{const z=zr(x.z);m[z]=(m[z]||0)+1;return m},{})).map(([z,n])=>z+(n>1?' '+n:'')).join(', ');
@@ -260,7 +260,7 @@ function demo(){
 }
 if(CONF.demo)demo();
 else try{
-  const A=await import('./firebase-auth.js?v=9'),{initializeApp}=A;
+  const A=await import('./firebase-auth.js?v=10'),{initializeApp}=A;
   const auth=A.getAuth(initializeApp({apiKey:CONF.apiKey,authDomain:CONF.authDomain,projectId:CONF.projectId},'accounts')),P=new A.GoogleAuthProvider();P.setCustomParameters({prompt:'select_account'});
   if(CONF.emu)A.connectAuthEmulator(auth,CONF.emu,{disableWarnings:true});
   await A.setPersistence(auth,A.browserLocalPersistence);
